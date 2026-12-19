@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>GCF</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GCF">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151b" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="app.css">
+<script src="vendor/supabase.js" defer></script>
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg hidden aria-hidden="true">
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-personen" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.500-6s6.500 2.400 6.500 6"/><path d="M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.600c2.100.8 3.500 2.700 3.500 5.400"/></symbol>
+  <symbol id="i-diagramm" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8.500 16v-4M13 16V8M17.500 16v-6"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path d="M3 16.500v-4l2-5.500a2 2 0 0 1 1.900-1.300h10.200A2 2 0 0 1 19 7l2 5.500v4z"/><path d="M3.500 12h17"/><circle cx="7.500" cy="16.500" r="2"/><circle cx="16.500" cy="16.500" r="2"/></symbol>
+  <symbol id="i-dokument" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></symbol>
+  <symbol id="i-kalender" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="2"/><path d="M3.500 10h17M8 2.800V7M16 2.800V7"/></symbol>
+  <symbol id="i-lkw" viewBox="0 0 24 24"><path d="M2 6h12v11H2zM14 10h4.500l3.500 3.500V17h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.500" cy="18" r="2"/></symbol>
+  <symbol id="i-warnung" viewBox="0 0 24 24"><path d="M12 2.500 21.500 12 12 21.500 2.500 12z"/><path d="M12 7.500v5.500M12 16v.2"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M18 6.500A7 7 0 1 0 18 17.500M3.500 10.500H13M3.500 13.500H13"/></symbol>
+  <symbol id="i-schild" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/></symbol>
+</svg>
+
+<noscript><p class="karte">Das Portal benötigt JavaScript.</p></noscript>
+
+<main id="v-laden" class="tor"><p class="leise">Portal wird geladen …</p></main>
+
+<main id="v-hinweis" class="tor" hidden><div class="karte">
+  <img class="logo" src="icons/logo.png" alt="">
+  <h1 id="hinweisTitel"></h1><p id="hinweisText"></p>
+  <button id="hinweisKnopf" type="button" class="haupt" hidden></button>
+</div></main>
+
+<main id="v-login" class="tor" hidden><form id="loginForm" class="karte">
+  <img class="logo" src="icons/logo.png" alt="">
+  <h1>GCF – Anmelden</h1>
+  <label>E-Mail<input id="email" type="email" name="username" autocomplete="username" autocapitalize="none" required></label>
+  <label>Passwort<input id="passwort" type="password" name="password" autocomplete="current-password" required></label>
+  <p class="meldung" role="alert"></p>
+  <button class="haupt">Weiter</button>
+  <button type="button" id="vergessen" class="link">Passwort vergessen?</button>
+</form></main>
+
+<main id="v-code" class="tor" hidden><form id="codeForm" class="karte">
+  <img class="logo" src="icons/logo.png" alt="">
+  <h1 id="codeTitel"></h1>
+  <p id="codeText"></p>
+  <div id="einrichten" hidden>
+    <img id="qr" class="qr" alt="QR-Code für die Code-App">
+    <a id="otpLink" class="knopf">Auf diesem Gerät einrichten</a>
+    <details><summary>Schlüssel von Hand eingeben</summary><code id="geheim"></code></details>
+  </div>
+  <label>6-stelliger Code<input id="code" class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+  <p class="meldung" role="alert"></p>
+  <button class="haupt">Bestätigen</button>
+  <button type="button" class="link abmelden">Abbrechen</button>
+</form></main>
+
+<main id="v-neupw" class="tor" hidden><form id="pwForm" class="karte">
+  <img class="logo" src="icons/logo.png" alt="">
+  <h1>Neues Passwort</h1>
+  <label>Neues Passwort (mindestens 12 Zeichen)<input id="pw1" type="password" autocomplete="new-password" minlength="12" required></label>
+  <label>Wiederholen<input id="pw2" type="password" autocomplete="new-password" minlength="12" required></label>
+  <p class="meldung" role="alert"></p>
+  <button class="haupt">Speichern</button>
+  <button type="button" id="pwAbbrechen" class="link">Abbrechen</button>
+</form></main>
+
+<div id="v-portal" class="seite" hidden>
+  <header>
+    <img class="logo" src="icons/logo.png" alt="">
+    <h1>GCF</h1>
+    <nav>
+      <button id="bearbeiten" type="button" aria-pressed="false" hidden>Bearbeiten</button>
+      <button id="pwAendern" type="button">Passwort</button>
+      <button type="button" class="abmelden">Abmelden</button>
+    </nav>
+  </header>
+  <main>
+    <p id="status" class="meldung" role="status"></p>
+    <ul id="apps"></ul>
+    <p id="leer" class="leise" hidden></p>
+  </main>
+</div>
+
+<dialog id="appDialog" aria-labelledby="dlgTitel"><form id="appForm">
+  <h2 id="dlgTitel"></h2>
+  <label>Name<input id="a_name" maxlength="60" required></label>
+  <label>Adresse<input id="a_adresse" type="url" maxlength="500" placeholder="https://…" autocapitalize="none" required></label>
+  <label>Kurzbeschreibung<input id="a_beschreibung" maxlength="160"></label>
+  <div class="paar">
+    <label>Symbol<select id="a_symbol"></select></label>
+    <label>Farbe<select id="a_farbe"></select></label>
+  </div>
+  <p class="meldung" role="alert"></p>
+  <div class="aktionen">
+    <button type="button" id="a_loeschen" class="gefahr">Entfernen</button>
+    <span></span>
+    <button type="button" id="a_abbrechen">Abbrechen</button>
+    <button class="haupt">Speichern</button>
+  </div>
+</form></dialog>
+</body>
+</html>
