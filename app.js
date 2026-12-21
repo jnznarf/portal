@@ -120,7 +120,10 @@ function zeichne(){
         b.disabled = !apps[i + d]; b.onclick = () => verschiebe(i, d); o.append(b);
       }
       li.append(o);
-    } else if (sicher(a.adresse)) { k.href = a.adresse; k.rel = "noreferrer"; }   // gleiche Registerkarte: nach dem Abmelden geht es zurück zum Portal
+    } else if (sicher(a.adresse)) {   // gleiche Registerkarte: nach dem Abmelden geht es zurück zum Portal
+      const u = new URL(a.adresse); u.searchParams.set("von", "portal");   // Merker für Apps mit eigener Anmeldung (Kundendatenbank)
+      k.href = u.href; k.rel = "noreferrer";
+    }
     return li;
   }));
   if (ordnen) {
