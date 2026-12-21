@@ -120,7 +120,7 @@ function zeichne(){
         b.disabled = !apps[i + d]; b.onclick = () => verschiebe(i, d); o.append(b);
       }
       li.append(o);
-    } else if (sicher(a.adresse)) { k.href = a.adresse; k.target = "_blank"; k.rel = "noopener noreferrer"; }
+    } else if (sicher(a.adresse)) { k.href = a.adresse; k.rel = "noreferrer"; }   // gleiche Registerkarte: nach dem Abmelden geht es zurück zum Portal
     return li;
   }));
   if (ordnen) {
